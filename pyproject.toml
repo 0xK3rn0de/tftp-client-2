@@ -1,0 +1,31 @@
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tftp-client"
+version = "1.0.0"
+description = "Interactive TFTP client for Linux"
+requires-python = ">=3.11"
+dependencies = [
+    "psutil>=6.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "pyinstaller>=6.0.0",
+]
+
+[project.scripts]
+tftp-client = "tftp_client.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v"
