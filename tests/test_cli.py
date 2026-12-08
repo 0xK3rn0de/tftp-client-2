@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from tftp_client.cli import ConsoleCLI
-from tftp_client.config import AppConfig
+from cli import ConsoleCLI
+from config import AppConfig
 
 
 class DummyFileManager:
@@ -179,7 +179,7 @@ class TestRemoteDirectorySelection:
 
         result = cli._choose_remote_directory("download")
 
-        assert result == "read_only"
+        assert result == "write_only"
 
     def test_select_upload_directory(self):
         cli = create_cli(inputs=["2"])

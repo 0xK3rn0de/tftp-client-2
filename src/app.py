@@ -1,10 +1,10 @@
 
-from tftp_client.config import (
+from config import (
     AppConfig,
     get_client_files_directory,
 )
-from tftp_client.file_manager import FileManager
-from tftp_client.cli import ConsoleCLI
+from file_manager import FileManager
+from cli import ConsoleCLI
 
 
 def main() -> None:

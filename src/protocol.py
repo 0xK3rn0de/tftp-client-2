@@ -4,7 +4,7 @@ import struct
 from dataclasses import dataclass
 from typing import TypeAlias
 
-from tftp_client.config import (
+from config import (
     BLOCK_SIZE,
     TRANSFER_MODE,
     OP_RRQ,

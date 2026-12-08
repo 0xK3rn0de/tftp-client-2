@@ -3,7 +3,7 @@ import struct
 
 import pytest
 
-from tftp_client.protocol import (
+from protocol import (
     ProtocolCodec,
     ProtocolError,
     RRQPacket,

@@ -3,7 +3,7 @@ import io
 
 import pytest
 
-from tftp_client.progress import ProgressDisplay
+from progress import ProgressDisplay
 
 
 class TestDownloadProgress:

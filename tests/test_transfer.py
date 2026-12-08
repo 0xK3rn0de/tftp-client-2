@@ -1,12 +1,12 @@
 
 import pytest
 
-from tftp_client.file_manager import (
+from file_manager import (
     FileManager,
 )
-from tftp_client.network import TransferTimeout
-from tftp_client.progress import ProgressDisplay
-from tftp_client.protocol import (
+from network import TransferTimeout
+from progress import ProgressDisplay
+from protocol import (
     ACKPacket,
     DATAPacket,
     ERRORPacket,
@@ -14,9 +14,8 @@ from tftp_client.protocol import (
     RRQPacket,
     WRQPacket,
 )
-from tftp_client.transfer import (
+from transfer import (
     TransferClient,
-    TransferError,
     TFTPServerError,
     TransferCancelled,
 )

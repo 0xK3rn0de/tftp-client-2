@@ -4,12 +4,11 @@ import threading
 
 import pytest
 
-from tftp_client.network import (
+from network import (
     UDPTransport,
-    NetworkError,
     TransferTimeout,
 )
-from tftp_client.protocol import (
+from protocol import (
     ProtocolCodec,
     ERRORPacket,
 )

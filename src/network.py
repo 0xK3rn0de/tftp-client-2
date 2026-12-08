@@ -3,12 +3,12 @@ import ipaddress
 import socket
 import time
 
-from tftp_client.config import (
+from config import (
     TIMEOUT,
     MAX_RETRIES,
     ERROR_UNKNOWN_TID,
 )
-from tftp_client.protocol import ERRORPacket, ProtocolCodec
+from protocol import ERRORPacket, ProtocolCodec
 
 
 class NetworkError(Exception):
@@ -157,9 +157,9 @@ class UDPTransport:
     ) -> bool:
         """Check whether a datagram came from the expected server endpoint."""
 
-        if address[0] != self.server_address[0]:
-            return False
-
+        # The server may reply from a different local address than the one
+        # addressed (multihomed host, loopback), so only the transfer ID
+        # (source port) is pinned after the first response.
         if self.transfer_address is None:
             return True
 

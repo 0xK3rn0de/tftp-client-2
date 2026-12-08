@@ -4,18 +4,17 @@ import time
 from dataclasses import dataclass
 from typing import BinaryIO
 
-from tftp_client.config import (
+from config import (
     BLOCK_SIZE,
     ERROR_UNDEFINED,
-    OP_DATA,
 )
-from tftp_client.file_manager import (
+from file_manager import (
     DownloadTarget,
     UploadSource,
 )
-from tftp_client.network import UDPTransport
-from tftp_client.progress import ProgressDisplay
-from tftp_client.protocol import (
+from network import UDPTransport
+from progress import ProgressDisplay
+from protocol import (
     ACKPacket,
     DATAPacket,
     ERRORPacket,

@@ -3,7 +3,7 @@ import pytest
 
 from pathlib import Path
 
-from tftp_client.file_manager import (
+from file_manager import (
     FileManager,
     FileManagerError,
     DownloadFileExistsError,

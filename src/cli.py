@@ -7,18 +7,18 @@ from typing import Callable
 
 import psutil
 
-from tftp_client.config import AppConfig
-from tftp_client.file_manager import (
+from config import AppConfig
+from file_manager import (
     FileManager,
     FileManagerError,
 )
-from tftp_client.network import (
+from network import (
     NetworkError,
     TransferTimeout,
     UDPTransport,
 )
-from tftp_client.progress import ProgressDisplay
-from tftp_client.transfer import (
+from progress import ProgressDisplay
+from transfer import (
     TFTPServerError,
     TransferCancelled,
     TransferClient,
@@ -31,7 +31,7 @@ class ConsoleCLI:
     """Interactive console interface for the TFTP client."""
 
     REMOTE_DIRECTORIES = {
-        "download": ("read_write", "read_only"),
+        "download": ("read_write", "write_only"),
         "upload": ("read_write", "write_only"),
     }
 
@@ -406,6 +406,14 @@ class ConsoleCLI:
                 return
 
             local_path = Path(raw_path).expanduser()
+
+            # Без пути (только имя файла) — ищем в client_files/,
+            # куда клиент складывает скачанные файлы.
+            if not local_path.is_absolute() and local_path.name == raw_path:
+                candidate = self.client_files_directory / raw_path
+
+                if candidate.exists():
+                    local_path = candidate
 
             try:
                 source = self.file_manager.open_upload(local_path)

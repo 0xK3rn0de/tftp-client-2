@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 from typing import BinaryIO
 
-from tftp_client.config import get_client_files_directory
+from config import get_client_files_directory
 
 
 class FileManagerError(Exception):
