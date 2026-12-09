@@ -7,7 +7,12 @@ from typing import Callable
 
 import psutil
 
-from config import AppConfig
+from config import (
+    AppConfig,
+    ERROR_ACCESS_VIOLATION,
+    ERROR_FILE_EXISTS,
+    ERROR_FILE_NOT_FOUND,
+)
 from file_manager import (
     FileManager,
     FileManagerError,
@@ -27,12 +32,18 @@ from transfer import (
 )
 
 
+ACCESS_DENIED_MESSAGE = (
+    "Отказ в доступе. Убедитесь, что действие разрешено "
+    "для выбранной директории."
+)
+
+
 class ConsoleCLI:
     """Interactive console interface for the TFTP client."""
 
     REMOTE_DIRECTORIES = {
-        "download": ("read_write", "write_only"),
-        "upload": ("read_write", "write_only"),
+        "download": ("read_write", "write_only", "read_only"),
+        "upload": ("read_write", "write_only", "read_only"),
     }
 
     def __init__(
@@ -372,7 +383,11 @@ class ConsoleCLI:
                     f"{exc.message}"
                 )
 
-                if exc.error_code in (1, 2):
+                if exc.error_code == ERROR_ACCESS_VIOLATION:
+                    self._print(ACCESS_DENIED_MESSAGE)
+                    return
+
+                if exc.error_code == ERROR_FILE_NOT_FOUND:
                     self._print(
                         "Попробуйте указать другое имя файла."
                     )
@@ -458,7 +473,11 @@ class ConsoleCLI:
                     f"{exc.message}"
                 )
 
-                if exc.error_code == 6:
+                if exc.error_code == ERROR_ACCESS_VIOLATION:
+                    self._print(ACCESS_DENIED_MESSAGE)
+                    return
+
+                if exc.error_code == ERROR_FILE_EXISTS:
                     self._print(
                         "Файл уже существует на сервере. "
                         "Укажите другой локальный файл."

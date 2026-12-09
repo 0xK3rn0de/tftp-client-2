@@ -1,12 +1,18 @@
 
 import socket
 
+from pathlib import Path
+
 from types import SimpleNamespace
 
 import pytest
 
-from cli import ConsoleCLI
+from cli import (
+    ACCESS_DENIED_MESSAGE,
+    ConsoleCLI,
+)
 from config import AppConfig
+from transfer import TFTPServerError
 
 
 class DummyFileManager:
@@ -31,7 +37,7 @@ def create_cli(
     return ConsoleCLI(
         config=config or AppConfig(),
         file_manager=DummyFileManager(),
-        client_files_directory=None,
+        client_files_directory=Path("."),
         input_func=fake_input,
         output_func=output if output is not None else lambda message: None,
     )
@@ -91,7 +97,7 @@ class TestLocalAddresses:
         }
 
         monkeypatch.setattr(
-            "tftp_client.cli.psutil.net_if_addrs",
+            "cli.psutil.net_if_addrs",
             lambda: addresses,
         )
 
@@ -188,9 +194,104 @@ class TestRemoteDirectorySelection:
 
         assert result == "write_only"
 
+    def test_select_read_only_directory(self):
+        cli = create_cli(inputs=["3", "3"])
+
+        assert cli._choose_remote_directory("download") == "read_only"
+        assert cli._choose_remote_directory("upload") == "read_only"
+
     def test_cancel_directory_selection(self):
         cli = create_cli(inputs=["0"])
 
         result = cli._choose_remote_directory("download")
 
         assert result is None
+
+
+class FakeDownloadTarget:
+    def cleanup(self):
+        pass
+
+
+class FakeUploadSource:
+    filename = "example.txt"
+
+    def close(self):
+        pass
+
+
+class FakeTransferFileManager:
+    def prepare_download(self, filename, overwrite=False):
+        return FakeDownloadTarget()
+
+    def open_upload(self, path):
+        return FakeUploadSource()
+
+
+def create_transfer_cli(monkeypatch, inputs, output, error_code):
+    cli = create_cli(inputs=inputs, output=output.append)
+
+    cli.file_manager = FakeTransferFileManager()
+    cli._create_transport = lambda: None
+
+    class FakeTransferClient:
+        def __init__(self, transport, progress):
+            pass
+
+        def download(self, remote_path, target):
+            raise TFTPServerError(error_code, "server error")
+
+        def upload(self, remote_path, source):
+            raise TFTPServerError(error_code, "server error")
+
+    monkeypatch.setattr("cli.TransferClient", FakeTransferClient)
+
+    return cli
+
+
+class TestServerErrorHandling:
+
+    def test_download_access_violation(self, monkeypatch):
+        output = []
+
+        cli = create_transfer_cli(
+            monkeypatch,
+            inputs=["3", "example.txt"],
+            output=output,
+            error_code=2,
+        )
+
+        cli._download()
+
+        text = "\n".join(output)
+
+        assert ACCESS_DENIED_MESSAGE in text
+        assert "Попробуйте указать другое имя файла." not in text
+
+    def test_upload_access_violation(self, monkeypatch):
+        output = []
+
+        cli = create_transfer_cli(
+            monkeypatch,
+            inputs=["3", "example.txt"],
+            output=output,
+            error_code=2,
+        )
+
+        cli._upload()
+
+        assert ACCESS_DENIED_MESSAGE in "\n".join(output)
+
+    def test_download_file_not_found_retries(self, monkeypatch):
+        output = []
+
+        cli = create_transfer_cli(
+            monkeypatch,
+            inputs=["1", "missing.txt", ""],
+            output=output,
+            error_code=1,
+        )
+
+        cli._download()
+
+        assert "Попробуйте указать другое имя файла." in "\n".join(output)
